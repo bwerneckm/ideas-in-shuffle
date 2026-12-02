@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <linearGradient id="haze" x2="0" y2="1">
+      <stop stop-color="#3A404E"/>
+      <stop offset=".25" stop-color="#A19D98"/>
+      <stop offset=".5" stop-color="#E2D8C7"/>
+      <stop offset=".75" stop-color="#747883"/>
+      <stop offset="1" stop-color="#232836"/>
+    </linearGradient>
+    <filter id="film" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".8" seed="7"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer result="grain">
+        <feFuncR type="linear" slope="3" intercept="-1"/>
+        <feFuncG type="linear" slope="3" intercept="-1"/>
+        <feFuncB type="linear" slope="3" intercept="-1"/>
+        <feFuncA type="linear" slope="0" intercept="1"/>
+      </feComponentTransfer>
+      <!-- Add the same grain to each channel, bounded to ±5% lightness. -->
+      <feComposite in="SourceGraphic" in2="grain" operator="arithmetic" k2="1" k3=".1" k4="-.05"/>
+    </filter>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#haze)" filter="url(#film)"/>
+</svg>

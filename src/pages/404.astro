@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteNav from '../components/SiteNav.astro';
+import XProfileLink from '../components/XProfileLink.astro';
 ---
 
 <BaseLayout title="Not found — Ideas in Shuffle">
@@ -18,7 +19,7 @@ import SiteNav from '../components/SiteNav.astro';
     </section>
     <footer class="site-foot" style="margin-top: auto;">
       <span>© {new Date().getFullYear()} BRENO MAXIMIANO</span>
-      <span><a href="/rss.xml">RSS</a></span>
+      <span><a href="/rss.xml">RSS</a><XProfileLink /></span>
     </footer>
   </div>
 </BaseLayout>

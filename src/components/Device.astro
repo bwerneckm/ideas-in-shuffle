@@ -2,6 +2,7 @@
 import { getSortedPosts, getTagCounts, estimateReadTime, formatDate } from '../lib/posts';
 import EssayEntry from './EssayEntry.astro';
 import ReadingStyle from './ReadingStyle.astro';
+import XProfileLink from './XProfileLink.astro';
 import type { CollectionEntry } from 'astro:content';
 interface Props { openPost?: CollectionEntry<'posts'>; }
 const { openPost } = Astro.props;
@@ -41,11 +42,11 @@ const minutes = openPost ? openPost.data.readMinutes || estimateReadTime(openPos
             </div>
             <ul class="essay-list">{posts.map((post) => <EssayEntry post={post} readMinutes={post.data.readMinutes || estimateReadTime(post.body)} />)}</ul>
             <p class="library-empty" hidden>No essays in this collection yet. <button type="button" data-show-all>Browse all writing</button></p>
-            <footer class="library-links"><a href="https://www.linkedin.com/in/brenomaximiano" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:hello@ideasinshuffle.com">Email</a><a href="/rss.xml">RSS</a></footer>
+            <footer class="library-links"><a href="https://www.linkedin.com/in/brenomaximiano" target="_blank" rel="noopener">LinkedIn</a><XProfileLink /><a href="mailto:hello@ideasinshuffle.com">Email</a><a href="/rss.xml">RSS</a></footer>
           </div>
         )}
       </main>
-      <footer class="device-footer"><span>© {new Date().getFullYear()} Breno Maximiano</span><span data-library-count aria-live="polite">{isReader ? `${minutes} min read` : `${posts.length} essays`}</span></footer>
+      <footer class="device-footer"><span>© {new Date().getFullYear()} Breno Maximiano · <XProfileLink /></span><span data-library-count aria-live="polite">{isReader ? `${minutes} min read` : `${posts.length} essays`}</span></footer>
     </div>
     <div class="chin" aria-hidden="true">IDEAS IN SHUFFLE</div>
   </div>
