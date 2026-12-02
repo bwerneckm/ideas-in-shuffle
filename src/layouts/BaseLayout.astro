@@ -63,8 +63,8 @@ const ogImage = new URL('/og-image.png', Astro.site);
   <link rel="alternate" type="application/rss+xml" title="Ideas in Shuffle" href="/rss.xml" />
 
   <!-- Theme color -->
-  <meta name="theme-color" content="#EEE2CC" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#1A1A17" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content={reader ? '#3A404E' : '#EEE2CC'} media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content={reader ? '#3A404E' : '#1A1A17'} media="(prefers-color-scheme: dark)" />
 
 </head>
 <body class:list={{ 'reader-page': reader }}>
