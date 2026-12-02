@@ -5,6 +5,16 @@ const groups = [
   { name: 'width', label: 'Text width', options: [['narrow', 'Narrow'], ['standard', 'Standard'], ['wide', 'Wide']] },
   { name: 'theme', label: 'Page tone', options: [['white', 'Light'], ['sepia', 'Paper'], ['dark', 'Dark']] },
 ];
+const spacingIcons = [
+  'M4 9h20 M4 12h20 M4 15h20',
+  'M4 6h20 M4 12h20 M4 18h20',
+  'M4 3h20 M4 12h20 M4 21h20',
+];
+const widthIcons = [
+  'M10 8h8 M10 12h8 M10 16h5',
+  'M7 8h14 M7 12h14 M7 16h10',
+  'M4 8h20 M4 12h20 M4 16h15',
+];
 ---
 
 <div class="reading-style">
@@ -12,17 +22,26 @@ const groups = [
   <div class="style-panel" id="reading-style-panel" role="dialog" aria-label="Reading style" hidden>
     <div class="style-heading"><span>Reading style</span><button class="style-close" type="button">Done</button></div>
     {groups.map(({ name, label, options }) => (
-      <fieldset>
-        <legend>{label}</legend>
-        <div class="style-options">
-          {options.map(([value, text]) => (
-            <button type="button" data-preference={name} data-value={value} aria-pressed="false">
-              {name === 'theme' && <span class={`tone-swatch tone-${value}`} aria-hidden="true" />}
-              {text}
-            </button>
-          ))}
+      <div class="style-setting">
+        <label for={`style-${name}`}>{label}</label>
+        <div class="style-slider" style={`--stops: ${options.length}`}>
+          <input id={`style-${name}`} class="style-range" type="range" min="0" max={options.length - 1} step="1" data-preference={name} />
+          <div class="style-stops" aria-hidden="true">
+            {options.map(([value, text], index) => (
+              <span data-value={value} data-label={text}>
+                {name === 'font' && text}
+                {name === 'theme' && <span class={`tone-swatch tone-${value}`} />}
+                {(name === 'spacing' || name === 'width') && (
+                  <svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                    {name === 'width' && <path d="M1 4v16 M27 4v16" opacity=".5" />}
+                    <path d={(name === 'spacing' ? spacingIcons : widthIcons)[index]} />
+                  </svg>
+                )}
+              </span>
+            ))}
+          </div>
         </div>
-      </fieldset>
+      </div>
     ))}
   </div>
 </div>
@@ -32,30 +51,52 @@ const groups = [
   const root = document.documentElement;
   const toggle = document.querySelector<HTMLButtonElement>('.style-toggle');
   const panel = document.querySelector<HTMLElement>('.style-panel');
-  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-preference]');
-  function sync() {
-    buttons.forEach((button) => {
-      const name = button.dataset.preference as Preference;
-      button.setAttribute('aria-pressed', String(button.dataset.value === validPreference(name, root.getAttribute(`data-${name}`))));
+  document.querySelectorAll<HTMLInputElement>('.style-range').forEach((range) => {
+    const name = range.dataset.preference as Preference;
+    const stops = Array.from(range.parentElement!.querySelectorAll<HTMLElement>('[data-value]'));
+
+    function render(index: number) {
+      range.valueAsNumber = index;
+      range.setAttribute('aria-valuetext', stops[index].dataset.label!);
+      stops.forEach((stop, i) => stop.toggleAttribute('data-selected', i === index));
+    }
+
+    function select(index: number) {
+      const value = stops[index].dataset.value!;
+      root.setAttribute(`data-${name}`, value);
+      render(index);
+      try { localStorage.setItem(readerPreferences[name].key, value); } catch { /* Keep the setting for this page. */ }
+    }
+
+    const current = validPreference(name, root.getAttribute(`data-${name}`));
+    render(stops.findIndex(stop => stop.dataset.value === current));
+    range.addEventListener('input', () => select(range.valueAsNumber));
+
+    // Some touch browsers only move a range by dragging its thumb. Let a tap
+    // choose any segment while leaving drags and vertical scrolling native.
+    let touchStart: PointerEvent | undefined;
+    range.addEventListener('pointerdown', event => {
+      touchStart = event.pointerType === 'touch' && event.isPrimary ? event : undefined;
     });
-  }
+    range.addEventListener('pointercancel', () => { touchStart = undefined; });
+    range.addEventListener('pointerup', event => {
+      const start = touchStart;
+      touchStart = undefined;
+      if (start?.pointerId !== event.pointerId || Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) > 6) return;
+      const { left, width } = range.getBoundingClientRect();
+      const index = Math.max(0, Math.min(stops.length - 1, Math.floor((event.clientX - left) / width * stops.length)));
+      if (range.valueAsNumber !== index) select(index);
+    });
+  });
   function setOpen(open: boolean, restoreFocus = false) {
     if (!panel || !toggle) return;
     panel.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
-    if (open) panel.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
+    if (open) panel.querySelector<HTMLInputElement>('.style-range')?.focus({ preventScroll: true });
     else if (restoreFocus) toggle.focus({ preventScroll: true });
   }
-  sync();
   toggle?.addEventListener('click', () => setOpen(panel?.hidden ?? true));
   panel?.querySelector('.style-close')?.addEventListener('click', () => setOpen(false, true));
-  buttons.forEach((button) => button.addEventListener('click', () => {
-    const name = button.dataset.preference as Preference;
-    const value = validPreference(name, button.dataset.value ?? null);
-    root.setAttribute(`data-${name}`, value);
-    try { localStorage.setItem(readerPreferences[name].key, value); } catch { /* Preferences work without storage. */ }
-    sync();
-  }));
   document.addEventListener('pointerdown', (event) => {
     if (event.target instanceof Node && !panel?.hidden && !panel?.contains(event.target) && !toggle?.contains(event.target)) setOpen(false);
   });
