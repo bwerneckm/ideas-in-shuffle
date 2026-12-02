@@ -61,14 +61,31 @@ const widthIcons = [
       stops.forEach((stop, i) => stop.toggleAttribute('data-selected', i === index));
     }
 
-    const current = validPreference(name, root.getAttribute(`data-${name}`));
-    render(stops.findIndex(stop => stop.dataset.value === current));
-    range.addEventListener('input', () => {
-      const index = range.valueAsNumber;
+    function select(index: number) {
       const value = stops[index].dataset.value!;
       root.setAttribute(`data-${name}`, value);
       render(index);
       try { localStorage.setItem(readerPreferences[name].key, value); } catch { /* Keep the setting for this page. */ }
+    }
+
+    const current = validPreference(name, root.getAttribute(`data-${name}`));
+    render(stops.findIndex(stop => stop.dataset.value === current));
+    range.addEventListener('input', () => select(range.valueAsNumber));
+
+    // Some touch browsers only move a range by dragging its thumb. Let a tap
+    // choose any segment while leaving drags and vertical scrolling native.
+    let touchStart: PointerEvent | undefined;
+    range.addEventListener('pointerdown', event => {
+      touchStart = event.pointerType === 'touch' && event.isPrimary ? event : undefined;
+    });
+    range.addEventListener('pointercancel', () => { touchStart = undefined; });
+    range.addEventListener('pointerup', event => {
+      const start = touchStart;
+      touchStart = undefined;
+      if (start?.pointerId !== event.pointerId || Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) > 6) return;
+      const { left, width } = range.getBoundingClientRect();
+      const index = Math.max(0, Math.min(stops.length - 1, Math.floor((event.clientX - left) / width * stops.length)));
+      if (range.valueAsNumber !== index) select(index);
     });
   });
   function setOpen(open: boolean, restoreFocus = false) {
