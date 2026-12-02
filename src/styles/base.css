@@ -59,8 +59,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .style-toggle { font: 500 25px/1 Georgia, serif; min-width: 44px; min-height: 44px; border: 1px solid transparent; border-radius: 5px; background: none; }
 .style-toggle[aria-expanded="true"] { border-color: currentColor; }
 .style-panel { position: absolute; z-index: 30; top: 74px; right: 14px; width: min(390px, calc(100% - 28px)); max-height: calc(100% - 90px); overflow-y: auto; overscroll-behavior: contain; padding: 20px; background: var(--screen-bg); color: var(--ink); border: 1px solid var(--hairline); border-radius: 10px; box-shadow: 0 12px 32px rgb(0 0 0 / .18); font-family: var(--sans); letter-spacing: normal; }
-.style-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 18px; }
-.style-close { min-height: 44px; padding: 8px; border: 0; background: none; color: var(--ink-soft); font-size: 14px; }
 .style-setting + .style-setting { margin-top: 16px; }
 .style-setting > label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--ink-soft); }
 .style-slider {
@@ -157,7 +155,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .article h1 { font-size: 1.65em; }
   .article .a-meta { font-size: 11px; }
   .style-panel { top: 66px; right: 8px; width: calc(100% - 16px); max-height: calc(100% - 78px); padding: 16px; }
-  .style-heading { font-size: 17px; margin-bottom: 8px; }
   .style-setting + .style-setting { margin-top: 12px; }
   .site-foot { flex-direction: column; gap: 10px; }
   .site-foot a { margin: 0 18px 0 0; }

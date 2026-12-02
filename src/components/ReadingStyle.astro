@@ -20,7 +20,6 @@ const widthIcons = [
 <div class="reading-style">
   <button class="style-toggle" type="button" aria-label="Reading style" aria-expanded="false" aria-controls="reading-style-panel" aria-haspopup="dialog">Aa</button>
   <div class="style-panel" id="reading-style-panel" role="dialog" aria-label="Reading style" hidden>
-    <div class="style-heading"><span>Reading style</span><button class="style-close" type="button">Done</button></div>
     {groups.map(({ name, label, options }) => (
       <div class="style-setting">
         <label for={`style-${name}`}>{label}</label>
@@ -96,7 +95,6 @@ const widthIcons = [
     else if (restoreFocus) toggle.focus({ preventScroll: true });
   }
   toggle?.addEventListener('click', () => setOpen(panel?.hidden ?? true));
-  panel?.querySelector('.style-close')?.addEventListener('click', () => setOpen(false, true));
   document.addEventListener('pointerdown', (event) => {
     if (event.target instanceof Node && !panel?.hidden && !panel?.contains(event.target) && !toggle?.contains(event.target)) setOpen(false);
   });
