@@ -61,16 +61,35 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .style-panel { position: absolute; z-index: 30; top: 74px; right: 14px; width: min(390px, calc(100% - 28px)); max-height: calc(100% - 90px); overflow-y: auto; overscroll-behavior: contain; padding: 20px; background: var(--screen-bg); color: var(--ink); border: 1px solid var(--hairline); border-radius: 10px; box-shadow: 0 12px 32px rgb(0 0 0 / .18); font-family: var(--sans); letter-spacing: normal; }
 .style-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 18px; }
 .style-close { min-height: 44px; padding: 8px; border: 0; background: none; color: var(--ink-soft); font-size: 14px; }
-.style-panel fieldset { border: 0; padding: 0; min-width: 0; margin-bottom: 18px; }
-.style-panel fieldset:last-child { margin-bottom: 0; }
-.style-panel legend { font-size: 13px; color: var(--ink-soft); margin-bottom: 8px; }
-.style-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.style-options button { border: 1px solid var(--hairline); border-radius: 5px; min-height: 44px; padding: 8px 4px; background: transparent; font-size: 14px; }
-.style-options button[aria-pressed="true"] { color: var(--screen-bg); background: var(--ink); border-color: var(--ink); }
-.style-options [data-value="spectral"] { font-family: var(--serif); font-size: 18px; }
-.style-options [data-value="georgia"] { font-family: Georgia, serif; font-size: 18px; }
-.style-options [data-value="archivo"] { font-family: var(--sans); }
-.tone-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid #8c867b; vertical-align: -1px; margin-right: 5px; }
+.style-setting + .style-setting { margin-top: 16px; }
+.style-setting > label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--ink-soft); }
+.style-slider {
+  --stop-width: calc(100% / var(--stops));
+  --stop-height: 44px;
+  position: relative;
+  padding: 3px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ink) 9%, var(--screen-bg));
+}
+.style-range { position: absolute; inset: 3px; width: calc(100% - 6px); height: var(--stop-height); appearance: none; background: transparent; color: var(--ink); cursor: pointer; }
+.style-range::-webkit-slider-runnable-track { height: var(--stop-height); background: transparent; }
+.style-range::-moz-range-track { height: var(--stop-height); background: transparent; }
+/* Each stop fills one segment. The captions sit over the native draggable thumb. */
+.style-range::-webkit-slider-thumb { appearance: none; width: var(--stop-width); height: var(--stop-height); border: 0; border-bottom: 2px solid var(--ink); border-radius: 3px; background: var(--screen-bg); }
+.style-range::-moz-range-thumb { box-sizing: border-box; width: var(--stop-width); height: var(--stop-height); border: 0; border-bottom: 2px solid var(--ink); border-radius: 3px; background: var(--screen-bg); }
+.style-stops { position: relative; display: grid; grid-template-columns: repeat(var(--stops), minmax(0, 1fr)); pointer-events: none; user-select: none; }
+.style-stops > span { display: grid; place-items: center; height: var(--stop-height); font-size: 14px; color: var(--ink-soft); }
+.style-stops > [data-selected] { color: var(--ink); }
+.style-stops svg { width: 26px; height: 24px; }
+.style-stops [data-value="spectral"] { font-family: var(--serif); font-size: 17px; }
+.style-stops [data-value="georgia"] { font-family: Georgia, serif; font-size: 17px; }
+@media (forced-colors: active) {
+  .style-slider { outline: 1px solid ButtonText; }
+  .style-range { --ink: Highlight; --screen-bg: Canvas; forced-color-adjust: none; }
+  .style-range:focus-visible { outline-color: Highlight; }
+  .tone-swatch { forced-color-adjust: none; }
+}
+.tone-swatch { width: 22px; height: 22px; border-radius: 50%; border: 1px solid #8c867b; }
 .tone-white { background: #faf9f6; }
 .tone-sepia { background: #f2e6cf; }
 .tone-dark { background: #1a1a17; }
@@ -139,10 +158,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .article .a-meta { font-size: 11px; }
   .style-panel { top: 66px; right: 8px; width: calc(100% - 16px); max-height: calc(100% - 78px); padding: 16px; }
   .style-heading { font-size: 17px; margin-bottom: 8px; }
-  .style-panel fieldset { margin-bottom: 14px; }
-  .style-options { gap: 5px; }
-  .style-options button { font-size: 12px; }
-  .style-options [data-value="spectral"], .style-options [data-value="georgia"] { font-size: 16px; }
+  .style-setting + .style-setting { margin-top: 12px; }
   .site-foot { flex-direction: column; gap: 10px; }
   .site-foot a { margin: 0 18px 0 0; }
 }
